@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HEOC研究班 参考文献データベース</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+  :root {
+    --primary: #2E5984;
+    --secondary: #4A7C59;
+    --light-bg: #F0F5FA;
+    --green-bg: #E6F4EA;
+  }
+  body { background: #f8f9fa; font-family: "Hiragino Sans", "Yu Gothic", sans-serif; }
+  .site-header {
+    background: linear-gradient(135deg, var(--primary) 0%, #1a3a5c 100%);
+    color: white; padding: 2rem 0 1.5rem;
+  }
+  .site-header h1 { font-size: 1.6rem; font-weight: 700; }
+  .site-header .subtitle { opacity: 0.8; font-size: 0.9rem; }
+  .badge-count {
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px; padding: 4px 12px; font-size: 0.85rem;
+  }
+  .filter-bar { background: white; border-radius: 12px; padding: 1.25rem; box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+  .filter-bar label { font-size: 0.8rem; color: #666; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+  #searchBox {
+    border: 2px solid #e0e8f0; border-radius: 8px;
+    padding: 0.5rem 1rem 0.5rem 2.5rem; font-size: 0.95rem;
+  }
+  #searchBox:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(46,89,132,0.12); }
+  .search-wrap { position: relative; }
+  .search-wrap i { position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); color: #aaa; }
+  .result-count { font-size: 0.88rem; color: #888; }
+  .ref-table { font-size: 0.88rem; }
+  .ref-table thead th {
+    background: var(--primary); color: white;
+    position: sticky; top: 0; z-index: 1;
+    padding: 0.7rem 0.6rem; font-weight: 600; white-space: nowrap;
+    cursor: pointer; user-select: none;
+  }
+  .ref-table thead th:hover { background: #1a3a5c; }
+  .ref-table thead th.sorted-asc::after { content: " ↑"; }
+  .ref-table thead th.sorted-desc::after { content: " ↓"; }
+  .ref-table tbody tr:hover { background: #d8edd4 !important; }
+  .ref-table tbody tr.row-citation:nth-child(4n+2),
+  .ref-table tbody tr.row-citation:nth-child(4n) { background: var(--light-bg); }
+  .ref-table tbody tr.row-doc { background: var(--green-bg); }
+  .ref-table td { padding: 0.55rem 0.6rem; vertical-align: top; }
+  .title-col { max-width: 420px; word-break: break-word; font-weight: 500; }
+  .lang-badge {
+    font-size: 0.72rem; padding: 2px 7px; border-radius: 10px; font-weight: 600;
+  }
+  .lang-ja { background: #e3f0fb; color: #2E5984; }
+  .lang-en { background: #e6f4ea; color: #2d6a4f; }
+  .type-badge {
+    font-size: 0.72rem; padding: 2px 7px; border-radius: 10px;
+    background: #f0e6fb; color: #5a2d82;
+  }
+  .kubun-citation {
+    font-size: 0.72rem; padding: 2px 7px; border-radius: 10px;
+    background: #e3f0fb; color: #2E5984; font-weight: 600;
+  }
+  .kubun-doc {
+    font-size: 0.72rem; padding: 2px 7px; border-radius: 10px;
+    background: #d4edda; color: #1a5c32; font-weight: 600;
+  }
+  .url-link { font-size: 0.8rem; word-break: break-all; }
+  .source-link { font-size: 0.78rem; white-space: nowrap; }
+  .source-file { font-size: 0.78rem; color: #888; }
+  .no-result { text-align: center; padding: 3rem; color: #aaa; font-size: 1.1rem; }
+  .detail-row { display: none; background: #f7f9fc !important; }
+  .detail-row td { border-top: none; }
+  .detail-inner { padding: 0.6rem 1rem; border-left: 3px solid var(--primary); }
+  .summary-box {
+    font-size: 0.88rem; color: #333; white-space: pre-wrap;
+    background: #fffbe6; border-left: 4px solid #f5c400;
+    padding: 0.6rem 0.9rem; border-radius: 4px; margin-bottom: 0.4rem;
+  }
+  .meta-row { font-size: 0.8rem; color: #555; }
+  .table-wrapper { max-height: 72vh; overflow-y: auto; border-radius: 10px; }
+  .legend { font-size: 0.8rem; }
+  footer { color: #aaa; font-size: 0.82rem; padding: 1.5rem 0; }
+</style>
+</head>
+<body>
+
+<!-- ヘッダー -->
+<div class="site-header">
+  <div class="container">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      <div>
+        <h1 class="mb-1"><i class="bi bi-journal-bookmark-fill me-2"></i>HEOC研究班 参考文献データベース</h1>
+        <div class="subtitle">厚生労働科学研究費補助金 健康危機管理センターと他分野連携体制の推進のための研究（久保班）</div>
+      </div>
+      <div class="ms-auto text-end">
+        <div class="badge-count mb-1">全 <span id="totalCount">13</span> 件</div>
+        <div class="subtitle">更新: 2026年06月17日 18:33</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container my-4">
+
+  <!-- フィルターバー -->
+  <div class="filter-bar mb-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="mb-1">キーワード検索</label>
+        <div class="search-wrap">
+          <i class="bi bi-search"></i>
+          <input id="searchBox" type="text" class="form-control" placeholder="タイトル・著者・雑誌名などで検索…">
+        </div>
+      </div>
+      <div class="col-md-2">
+        <label class="mb-1">種別</label>
+        <select id="typeFilter" class="form-select form-select-sm">
+          <option value="">すべて</option>
+          <option value="ガイドライン/手引き">ガイドライン/手引き</option><option value="政府通知">政府通知</option><option value="論文">論文</option>
+        </select>
+      </div>
+      <div class="col-md-1">
+        <label class="mb-1">言語</label>
+        <select id="langFilter" class="form-select form-select-sm">
+          <option value="">全て</option>
+          <option value="日本語">日本語</option><option value="英語">英語</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="mb-1">年代</label>
+        <select id="yearFilter" class="form-select form-select-sm">
+          <option value="">すべて</option>
+          <option value="2020">2020年代</option>
+          <option value="2010">2010年代</option>
+          <option value="2000">2000年代</option>
+          <option value="1990">〜1990年代</option>
+        </select>
+      </div>
+      <div class="col-md-1">
+        <button id="clearBtn" class="btn btn-outline-secondary btn-sm w-100">リセット</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 件数 -->
+  <div class="d-flex align-items-center mb-2 gap-3 flex-wrap">
+    <span class="result-count" id="resultCount"></span>
+    <span class="ms-auto text-muted" style="font-size:0.8rem;">列見出しクリックでソート／行クリックで詳細</span>
+  </div>
+
+  <!-- テーブル -->
+  <div class="table-wrapper shadow-sm">
+    <table class="table table-hover ref-table mb-0" id="refTable">
+      <thead>
+        <tr>
+          <th style="width:40px" data-col="no">#</th>
+          <th data-col="title">タイトル</th>
+          <th style="width:130px" data-col="author">著者</th>
+          <th style="width:52px" data-col="year">年</th>
+          <th data-col="journal">掲載誌・出版社</th>
+          <th style="width:70px" data-col="lang">言語</th>
+          <th data-col="type">種別</th>
+          <th style="width:110px" data-col="source">出典元</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="no-result d-none" id="noResult">
+      <i class="bi bi-search me-2"></i>該当する文献が見つかりませんでした。
+    </div>
+  </div>
+</div>
+
+<footer class="container text-center">
+  HEOC研究班 参考文献データベース &mdash; generated by extract_references.py / build_html.py
+</footer>
+
+<script>
+const DATA = [{"no": "1", "kubun": "入手済み文献", "title": "Framework for a Public Health Emergency Operations Centre", "author": "World Health Organization", "year": "2015", "journal": "World Health Organization", "pages": "", "url": "https://www.who.int/publications/i/item/framework-for-a-public-health-emergency-operations-centre", "lang": "英語", "type": "ガイドライン/手引き", "keywords": "", "source": "https://www.who.int/publications/i/item/framework-for-a-public-health-emergency-operations-centre", "note": "", "raw": "Framework for a Public Health Emergency Operations Centre. WHO, 2015. 80 pages. ISBN: 9789241565134. An EOC is a physical location for the coordination of information and resources to support incident management activities."}, {"no": "2", "kubun": "入手済み文献", "title": "Public Health Emergency Operations Center (PHEOC) Legal Framework Guide: A Guide for the Development of a Legal Framework to Authorize the Establishment and Operationalization of a PHEOC", "author": "Africa CDC; WHO Regional Office for Africa; ECOWAS", "year": "2021", "journal": "Africa CDC / WHO Regional Office for Africa", "pages": "", "url": "https://africacdc.org/download/public-health-emergency-operations-center-pheoc-legal-framework-guide/", "lang": "英語", "type": "ガイドライン/手引き", "keywords": "", "source": "https://africacdc.org/download/public-health-emergency-operations-center-pheoc-legal-framework-guide/", "note": "", "raw": "PHEOC Legal Framework Guide (2021). A Guide for the Development of a Legal Framework to Authorize the Establishment and Operationalization of a PHEOC. Published by Africa CDC, WHO AFRO, and ECOWAS."}, {"no": "3", "kubun": "入手済み文献", "title": "Handbook for Public Health Emergency Operations Center (PHEOC) Operations and Management", "author": "WHO Regional Office for Africa; Africa CDC", "year": "2021", "journal": "WHO Regional Office for Africa / Africa CDC", "pages": "", "url": "https://africacdc.org/download/handbook-for-public-health-emergency-operations-center-operations-and-management/", "lang": "英語", "type": "ガイドライン/手引き", "keywords": "", "source": "https://africacdc.org/download/handbook-for-public-health-emergency-operations-center-operations-and-management/", "note": "", "raw": "Handbook for PHEOC Operations and Management (2021). WHO Regional Office for Africa and Africa CDC. Covers PHEOC objectives, management, response coordination, activation criteria, information management, and SOPs."}, {"no": "4", "kubun": "入手済み文献", "title": "Kenya Public Health Emergency Operation Centre Standard Operating Procedures", "author": "Kenya Ministry of Health", "year": "2021", "journal": "Kenya Ministry of Health", "pages": "", "url": "https://www.nphi.go.ke/sites/default/files/KPHEOC_SOPs.pdf", "lang": "英語", "type": "ガイドライン/手引き", "keywords": "", "source": "https://www.nphi.go.ke/sites/default/files/KPHEOC_SOPs.pdf", "note": "", "raw": "Kenya Public Health Emergency Operation Centre Standard Operating Procedures (KPHEOC-SOPs), January 2021. Kenya Ministry of Health."}, {"no": "5", "kubun": "入手済み文献", "title": "National Public Health Emergency Operations Center Handbook", "author": "Ethiopian Public Health Institute; Ministry of Health, Ethiopia", "year": "2022", "journal": "Ethiopian Public Health Institute (EPHI)", "pages": "", "url": "https://ephi.gov.et/wp-content/uploads/2022/07/EPHI_cPHEM_EWISMD_PHEOC_Handbook_V1.pdf", "lang": "英語", "type": "ガイドライン/手引き", "keywords": "", "source": "https://ephi.gov.et/wp-content/uploads/2022/07/EPHI_cPHEM_EWISMD_PHEOC_Handbook_V1.pdf", "note": "", "raw": "National Public Health Emergency Operations Center Handbook. Ethiopian Public Health Institute Ministry of Health, April 2022. Covers PHEOC functions, organizational structure, operations, and management."}, {"no": "6", "kubun": "入手済み文献", "title": "National Health Emergency Response Arrangements (NatHealth Arrangements)", "author": "Australian Government Department of Health and Aged Care", "year": "2011", "journal": "Australian Government Department of Health and Aged Care", "pages": "", "url": "https://www.health.gov.au/resources/publications/national-health-emergency-response-arrangements", "lang": "英語", "type": "政府通知", "keywords": "", "source": "https://www.health.gov.au/resources/publications/national-health-emergency-response-arrangements", "note": "", "raw": "National Health Emergency Response Arrangements (NatHealth Arrangements), November 2011. Australian Government Department of Health and Aged Care. Describes how Australia responds to national health emergencies and how Australian health sector authorities work together."}, {"no": "7", "kubun": "入手済み文献", "title": "Federal/Provincial/Territorial Public Health Response Plan for Biological Events", "author": "Public Health Agency of Canada", "year": "2018", "journal": "Public Health Agency of Canada", "pages": "", "url": "https://www.canada.ca/en/public-health/services/emergency-preparedness-response/public-health-response-plan-biological-events.html", "lang": "英語", "type": "政府通知", "keywords": "", "source": "https://www.canada.ca/en/public-health/services/emergency-preparedness-response/public-health-response-plan-biological-events.html", "note": "", "raw": "Federal/Provincial/Territorial Public Health Response Plan for Biological Events (2018). Public Health Agency of Canada. Describes roles, responsibilities and authorities of FPT governments for public health and emergency management with four scalable response levels."}, {"no": "8", "kubun": "引用文献", "title": "Federal, provincial and territorial public health response plan for biological events", "author": "McNeill R, Topping J; FPT Response Plan Task Group", "year": "2018", "journal": "Canada Communicable Disease Report (CCDR)", "pages": "44(1):1-5", "url": "https://doi.org/10.14745/ccdr.v44i01a01", "lang": "英語", "type": "論文", "keywords": "", "source": "スライド資料（Canada）", "note": "", "raw": "McNeill R, Topping J; FPT Response Plan Task Group. Federal, provincial and territorial public health response plan for biological events. Can Commun Dis Rep. 2018 Jan 4;44(1):1-5. doi: 10.14745/ccdr.v44i01a01. PMID: 29770090; PMCID: PMC5937070."}, {"no": "9", "kubun": "入手済み文献", "title": "HHS/ASPR Incident Response Framework", "author": "U.S. Department of Health and Human Services (HHS); Assistant Secretary for Preparedness and Response (ASPR)", "year": "2019", "journal": "U.S. Department of Health and Human Services (HHS)", "pages": "", "url": "https://aspr.hhs.gov/ResponseOperations/Documents/Incident-Resp-Framework-508.pdf", "lang": "英語", "type": "政府通知", "keywords": "", "source": "https://aspr.hhs.gov/ResponseOperations/Documents/Incident-Resp-Framework-508.pdf", "note": "", "raw": "HHS/ASPR Incident Response Framework v2.1 (2019). U.S. HHS/ASPR. Describes guiding principles, organizational structure, and operational concepts for ASPR's approach to incident response. Aligns with NIMS/ICS doctrine at federal level."}, {"no": "10", "kubun": "入手済み文献", "title": "健康危機対策本部運営の手引き", "author": "厚生労働行政推進調査事業費補助金 健康安全・危機管理対策総合研究事業「健康危機管理センターと他分野連携体制の推進のための研究」班（課題番号：22LA2004）", "year": "2025", "journal": "厚生労働省", "pages": "", "url": "https://www.mhlw.go.jp/content/10600000/202426002B-sougou1_1.pdf", "lang": "日本語", "type": "ガイドライン/手引き", "keywords": "", "source": "https://www.mhlw.go.jp/content/10600000/202426002B-sougou1_1.pdf", "note": "", "raw": "健康危機対策本部運営の手引き（令和7年3月）。厚労科研 健康安全・危機管理対策総合研究事業「健康危機管理センターと他分野連携体制の推進のための研究」成果。HEOC（Health Emergency Operations Center）のあり方を踏まえ、健康危機管理対策調整の司令塔となる本部運営手法を標準化した手引き。"}, {"no": "11", "kubun": "入手済み文献", "title": "令和8年度保健所災害対応研修(DHEAT基礎編)実施要綱_案_20260605", "author": "", "year": "", "journal": "", "pages": "", "url": "", "lang": "日本語", "type": "政府通知", "keywords": "", "source": "令和8年度保健所災害対応研修(DHEAT基礎編)実施要綱_案_20260605.docx", "note": "", "raw": "厚生労働省　健康危機緊急時対応体制整備事業\n令和８年度保健所災害対応研修（DHEAT基礎編）\n実施要綱\n\n一般財団法人 日本公衆衛生協会\n\n１　目的　\n災害時健康危機管理支援チーム(以下、「DHEAT」という)は、これまで自然災害に伴う重大な健康危機発生時に防ぎ得る死と二次健康被害の最小化に対応することを活動理念とし、被災都道府県の保健医療福祉調整本部及び被災都道府県等の保健所の指揮調整機能等を支援するため活動してきたところである。\n本研修では、被災した都道府県、保健所設置市及び特別区(以下「都道府県等」という)の健康危機管理組織が担う、発災直後から亜急性期までの保健医療提供体制の再構築及び避"}, {"no": "12", "kubun": "入手済み文献", "title": "AllNeedsApproch_2col_03", "author": "Melissa Lieurance", "year": "", "journal": "", "pages": "", "url": "", "lang": "英語", "type": "論文", "keywords": "", "source": "All Needs (1).pdf", "note": "", "raw": "The All Needs Approach to Emergency Response\nDonald A. Donahue, Stephen O. Cunnion, Carey D. Balaban, Ken Sochats\nABSTRACT the human decision-making processes and\nbehaviors in emergencies. We then show how\nFor decades, emergency planners have\nspecial needs fit into this framework. Next we\noperated e"}, {"no": "13", "kubun": "入手済み文献", "title": "公衆衛生緊急オペレーションセンター構築のためのハンドブック", "author": "", "year": "", "journal": "", "pages": "", "url": "", "lang": "日本語", "type": "ガイドライン/手引き", "keywords": "", "source": "公衆衛生緊急オペレーションセンター構築のためのハンドブック.pdf", "note": "", "raw": "公\n衆\n衛\n生\n緊\n急\nオ\nペ\nレ\nー\n公衆衛生緊急オペレーションセンター構築\nシ\nョ\nン\nのためのハンドブック\nセ\nン\nタ\nー\n構 パート A：方針、計画、手順\n築\nの\nた\nめ\nの 日本語版\nハ\nン\nド\nブ\nッ\nク\nパ\nー\nト\nＡ\nPHEOC\n方方方方方方方方方方方方方方方方方方方方方方方方方方方方針針針針針針針針針針針針針針針針針針針針針針針針針針針針\n計計計計計計計計計計計計計画画画画画画画画画画画画画\n手順\n(cid:12101)\n方\n針\n、\n計\n画\n、\n手\n順\n公衆衛生緊急活動センターネットワーク（EOC−NET） 日\n緊急活動センター、保健緊急プログラム（WHE） 本\n語\n世界保健"}];
+
+let sortCol = "no";
+let sortAsc = true;
+let filtered = [...DATA];
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+function langBadge(l) {
+  if (!l) return "";
+  const cls = l.includes("日本") ? "lang-ja" : "lang-en";
+  return `<span class="lang-badge ${cls}">${esc(l)}</span>`;
+}
+
+function typeBadge(t) {
+  if (!t) return "";
+  return `<span class="type-badge">${esc(t)}</span>`;
+}
+
+function kubunBadge(k) {
+  if (!k) return "";
+  if (k === "入手済み文献") return `<span class="kubun-doc">📄 入手済み</span>`;
+  return `<span class="kubun-citation">${esc(k)}</span>`;
+}
+
+function urlLink(u) {
+  if (!u) return "";
+  return `<a href="${esc(u)}" target="_blank" class="url-link"><i class="bi bi-box-arrow-up-right"></i> リンク</a>`;
+}
+
+function sourceLink(source, url) {
+  if (source && source.startsWith("http")) {
+    try {
+      const domain = new URL(source).hostname.replace(/^www\./, "");
+      return `<a href="${esc(source)}" target="_blank" class="source-link"><i class="bi bi-box-arrow-up-right"></i> ${esc(domain)}</a>`;
+    } catch(e) {
+      return `<a href="${esc(source)}" target="_blank" class="source-link">リンク</a>`;
+    }
+  }
+  if (url) {
+    try {
+      const domain = new URL(url).hostname.replace(/^www\./, "");
+      return `<a href="${esc(url)}" target="_blank" class="source-link"><i class="bi bi-box-arrow-up-right"></i> ${esc(domain)}</a>`;
+    } catch(e) {
+      return `<a href="${esc(url)}" target="_blank" class="source-link">リンク</a>`;
+    }
+  }
+  if (!source) return "";
+  const short = source.length > 22 ? source.slice(0, 20) + "…" : source;
+  return `<span class="source-file" title="${esc(source)}">${esc(short)}</span>`;
+}
+
+function render() {
+  const tbody = document.getElementById("tableBody");
+  const noResult = document.getElementById("noResult");
+  const countEl = document.getElementById("resultCount");
+
+  filtered.sort((a, b) => {
+    let va = a[sortCol] ?? "";
+    let vb = b[sortCol] ?? "";
+    if (sortCol === "no" || sortCol === "year") {
+      va = parseInt(va) || 0;
+      vb = parseInt(vb) || 0;
+      return sortAsc ? va - vb : vb - va;
+    }
+    return sortAsc ? va.localeCompare(vb, "ja") : vb.localeCompare(va, "ja");
+  });
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = "";
+    noResult.classList.remove("d-none");
+    countEl.textContent = "0件";
+    return;
+  }
+  noResult.classList.add("d-none");
+  countEl.textContent = `表示中 ${filtered.length} / 全 ${DATA.length} 件`;
+
+  tbody.innerHTML = filtered.map((r, i) => {
+    const detailId = `detail-${i}`;
+    const isDoc = r.kubun === "入手済み文献";
+    const rowClass = isDoc ? "data-row row-doc" : "data-row row-citation";
+
+    const summaryBlock = r.raw
+      ? `<div class="summary-box">${esc(r.raw)}</div>`
+      : "";
+    const metaItems = [
+      r.pages    ? `<b>巻・号・ページ:</b> ${esc(r.pages)}` : "",
+      r.keywords ? `<b>キーワード:</b> ${esc(r.keywords)}` : "",
+      r.note     ? `<b>備考:</b> ${esc(r.note)}` : "",
+    ].filter(Boolean).join(" &nbsp;｜&nbsp; ");
+    const detail = summaryBlock + (metaItems ? `<div class="meta-row mt-1">${metaItems}</div>` : "");
+
+    return `<tr class="${rowClass}" onclick="toggleDetail('${detailId}', this)">
+      <td class="text-muted">${esc(r.no)}</td>
+      <td class="title-col">${esc(r.title)}</td>
+      <td>${esc(r.author)}</td>
+      <td>${esc(r.year)}</td>
+      <td>${esc(r.journal)}</td>
+      <td>${langBadge(r.lang)}</td>
+      <td>${typeBadge(r.type)}</td>
+      <td>${sourceLink(r.source, r.url)}</td>
+    </tr>
+    <tr id="${detailId}" class="detail-row">
+      <td colspan="8">
+        <div class="detail-inner">${detail || "(詳細情報なし)"}</div>
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function toggleDetail(id, row) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const isOpen = el.style.display === "table-row";
+  document.querySelectorAll(".detail-row").forEach(r => r.style.display = "");
+  document.querySelectorAll(".data-row.active-row").forEach(r => r.classList.remove("active-row", "table-active"));
+  if (!isOpen) {
+    el.style.display = "table-row";
+    row.classList.add("active-row", "table-active");
+  }
+}
+
+function applyFilters() {
+  const q = document.getElementById("searchBox").value.toLowerCase();
+  const lang = document.getElementById("langFilter").value;
+  const type = document.getElementById("typeFilter").value;
+  const yearBand = document.getElementById("yearFilter").value;
+
+  filtered = DATA.filter(r => {
+    if (q) {
+      const hay = [r.title, r.author, r.journal, r.keywords, r.source, r.raw].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    if (lang && r.lang !== lang) return false;
+    if (type && r.type !== type) return false;
+    if (yearBand) {
+      const y = parseInt(r.year) || 0;
+      const band = parseInt(yearBand);
+      if (yearBand === "1990") { if (y >= 2000) return false; }
+      else { if (y < band || y >= band + 10) return false; }
+    }
+    return true;
+  });
+  render();
+}
+
+["searchBox","langFilter","typeFilter","yearFilter"].forEach(id => {
+  document.getElementById(id).addEventListener("input", applyFilters);
+});
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  ["searchBox","langFilter","typeFilter","yearFilter"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el.tagName === "INPUT") el.value = "";
+    else el.value = "";
+  });
+  applyFilters();
+});
+
+document.querySelectorAll("#refTable thead th[data-col]").forEach(th => {
+  th.addEventListener("click", () => {
+    const col = th.dataset.col;
+    if (sortCol === col) sortAsc = !sortAsc;
+    else { sortCol = col; sortAsc = true; }
+    document.querySelectorAll("#refTable thead th").forEach(t => t.classList.remove("sorted-asc","sorted-desc"));
+    th.classList.add(sortAsc ? "sorted-asc" : "sorted-desc");
+    render();
+  });
+});
+
+applyFilters();
+</script>
+</body>
+</html>
