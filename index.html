@@ -83,6 +83,20 @@
   .table-wrapper { max-height: 72vh; overflow-y: auto; border-radius: 10px; }
   .legend { font-size: 0.8rem; }
   footer { color: #aaa; font-size: 0.82rem; padding: 1.5rem 0; }
+
+  @media (max-width: 767px) {
+    .site-header { padding: 0.85rem 0 0.7rem; }
+    .site-header h1 { font-size: 1rem; }
+    .site-header .subtitle { font-size: 0.72rem; }
+    .badge-count { font-size: 0.75rem; padding: 3px 9px; }
+    .filter-bar { padding: 0.75rem; }
+    .sort-hint { display: none; }
+    .table-wrapper { max-height: none; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .ref-table { font-size: 0.82rem; }
+    .ref-table td, .ref-table thead th { padding: 0.4rem 0.4rem; }
+    .title-col { max-width: 200px; }
+    .hide-mobile { display: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -97,7 +111,7 @@
       </div>
       <div class="ms-auto text-end">
         <div class="badge-count mb-1">全 <span id="totalCount">13</span> 件</div>
-        <div class="subtitle">更新: 2026年06月17日 18:33</div>
+        <div class="subtitle">更新: 2026年06月17日 18:55</div>
       </div>
     </div>
   </div>
@@ -148,7 +162,7 @@
   <!-- 件数 -->
   <div class="d-flex align-items-center mb-2 gap-3 flex-wrap">
     <span class="result-count" id="resultCount"></span>
-    <span class="ms-auto text-muted" style="font-size:0.8rem;">列見出しクリックでソート／行クリックで詳細</span>
+    <span class="sort-hint ms-auto text-muted" style="font-size:0.8rem;">列見出しクリックでソート／行クリックで詳細</span>
   </div>
 
   <!-- テーブル -->
@@ -158,10 +172,10 @@
         <tr>
           <th style="width:40px" data-col="no">#</th>
           <th data-col="title">タイトル</th>
-          <th style="width:130px" data-col="author">著者</th>
+          <th style="width:130px" data-col="author" class="hide-mobile">著者</th>
           <th style="width:52px" data-col="year">年</th>
-          <th data-col="journal">掲載誌・出版社</th>
-          <th style="width:70px" data-col="lang">言語</th>
+          <th data-col="journal" class="hide-mobile">掲載誌・出版社</th>
+          <th style="width:70px" data-col="lang" class="hide-mobile">言語</th>
           <th data-col="type">種別</th>
           <th style="width:110px" data-col="source">出典元</th>
         </tr>
@@ -276,15 +290,15 @@ function render() {
     return `<tr class="${rowClass}" onclick="toggleDetail('${detailId}', this)">
       <td class="text-muted">${esc(r.no)}</td>
       <td class="title-col">${esc(r.title)}</td>
-      <td>${esc(r.author)}</td>
+      <td class="hide-mobile">${esc(r.author)}</td>
       <td>${esc(r.year)}</td>
-      <td>${esc(r.journal)}</td>
-      <td>${langBadge(r.lang)}</td>
+      <td class="hide-mobile">${esc(r.journal)}</td>
+      <td class="hide-mobile">${langBadge(r.lang)}</td>
       <td>${typeBadge(r.type)}</td>
       <td>${sourceLink(r.source, r.url)}</td>
     </tr>
     <tr id="${detailId}" class="detail-row">
-      <td colspan="8">
+      <td colspan="100">
         <div class="detail-inner">${detail || "(詳細情報なし)"}</div>
       </td>
     </tr>`;
